@@ -18,6 +18,18 @@ export interface Task extends BaseRecord {
   focusDate?: string | null
 }
 
+export interface Goal extends BaseRecord {
+  title: string
+  targetDate: string | null
+  status: 'not_started' | 'in_progress' | 'done'
+}
+
+export interface Milestone extends BaseRecord {
+  goalId: string
+  title: string
+  done: boolean
+}
+
 export interface Quote {
   id: string
   text: string
@@ -31,12 +43,13 @@ export interface DailyQuote {
 
 export const db = new Dexie('level-up') as Dexie & {
   tasks: EntityTable<Task, 'id'>
-}
-
-export const quoteDb = db as typeof db & {
+  goals: EntityTable<Goal, 'id'>
+  milestones: EntityTable<Milestone, 'id'>
   quotes: EntityTable<Quote, 'id'>
   dailyQuotes: EntityTable<DailyQuote, 'date'>
 }
+
+export const quoteDb = db
 
 db.version(1).stores({
   tasks: 'id, status, goalId, dueDate, updatedAt',
@@ -45,4 +58,9 @@ db.version(1).stores({
 db.version(2).stores({
   quotes: 'id',
   dailyQuotes: 'date',
+})
+
+db.version(3).stores({
+  goals: 'id, status',
+  milestones: 'id, goalId',
 })
