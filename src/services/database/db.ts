@@ -15,15 +15,8 @@ export interface Task extends BaseRecord {
   priority: 'high' | 'medium' | 'low'
   goalId: string | null
   dueDate: string | null
+  focusDate?: string | null
 }
-
-export const db = new Dexie('level-up') as Dexie & {
-  tasks: EntityTable<Task, 'id'>
-}
-
-db.version(1).stores({
-  tasks: 'id, status, goalId, dueDate, updatedAt',
-})
 
 export interface Quote {
   id: string
@@ -36,10 +29,18 @@ export interface DailyQuote {
   quoteId: string
 }
 
+export const db = new Dexie('level-up') as Dexie & {
+  tasks: EntityTable<Task, 'id'>
+}
+
 export const quoteDb = db as typeof db & {
   quotes: EntityTable<Quote, 'id'>
   dailyQuotes: EntityTable<DailyQuote, 'date'>
 }
+
+db.version(1).stores({
+  tasks: 'id, status, goalId, dueDate, updatedAt',
+})
 
 db.version(2).stores({
   quotes: 'id',
