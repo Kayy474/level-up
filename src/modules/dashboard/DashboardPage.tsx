@@ -1,10 +1,17 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { createTask, deleteTask, listTasks } from '../../services/database/tasks'
+import { getTodaysQuote } from '../../services/database/quotes'
+import type { Quote } from '../../services/database/db'
 
 export default function DashboardPage() {
   const [title, setTitle] = useState('')
   const tasks = useLiveQuery(listTasks)
+  const [quote, setQuote] = useState<Quote>()
+
+  useEffect(() => {
+    getTodaysQuote().then(setQuote)
+  }, [])
 
   return (
     <div className="max-w-md mx-auto">
@@ -12,6 +19,13 @@ export default function DashboardPage() {
       <p className="mb-4 text-slate-500">
         {new Date().toLocaleDateString('en-MY', { dateStyle: 'full' })}
       </p>
+
+      {quote && (
+        <blockquote className="mb-4 rounded bg-amber-50 p-4">
+          <p className="italic">"{quote.text}"</p>
+          <footer className="text-sm text-slate-500">{quote.author}</footer>
+        </blockquote>
+      )}
 
       <form
         className="flex gap-2 mb-4"

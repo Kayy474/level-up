@@ -24,3 +24,24 @@ export const db = new Dexie('level-up') as Dexie & {
 db.version(1).stores({
   tasks: 'id, status, goalId, dueDate, updatedAt',
 })
+
+export interface Quote {
+  id: string
+  text: string
+  author: string
+}
+
+export interface DailyQuote {
+  date: string
+  quoteId: string
+}
+
+export const quoteDb = db as typeof db & {
+  quotes: EntityTable<Quote, 'id'>
+  dailyQuotes: EntityTable<DailyQuote, 'date'>
+}
+
+db.version(2).stores({
+  quotes: 'id',
+  dailyQuotes: 'date',
+})
